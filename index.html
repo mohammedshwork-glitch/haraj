@@ -225,7 +225,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
       <div id="pmBank" class="hide">
         <div style="margin-top:10px">حوّل المبلغ على:</div>
         <pre id="bankTxt">—</pre>
-        <button type="button" class="sand sm" id="copyBank" style="margin-top:8px">نسخ بيانات التحويل</button>
+        <button type="button" class="sand sm" id="copyBank" style="margin-top:8px">نسخ رقم الآيبان</button>
       </div>
       <label for="nRcpt" style="color:#fff" id="rcptLbl">صورة تأكيد الطلب</label>
       <input type="file" id="nRcpt" accept="image/*" required style="background:#fff">
@@ -420,7 +420,7 @@ const CATS = {
 };
 const DEF_FEES = { cars: 39, realestate: 39, livestock: 39, furniture: 19, devices: 19, misc: 19 };
 const TEST_LINK = "https://salla.sa/sahlhaksa/نحول-صورتك-إلى-صوره-احترافيه/p1546087241";
-const DEF_LINKS = { cars: "", realestate: "", livestock: "", furniture: TEST_LINK, devices: TEST_LINK, misc: TEST_LINK };
+const DEF_LINKS = { cars: "", realestate: "", livestock: "", furniture: "", devices: "", misc: "" }; // حالياً تحويل بنكي فقط
 const catOf = c => CATS[c.cat] ? c.cat : "cars";
 const fv = (c, k) => (c.f && c.f[k] != null && c.f[k] !== "") ? c.f[k] : c[k];
 function titleOf(c) {
@@ -697,7 +697,19 @@ function start() {
   };
   $("nRcpt").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { rcpt = await toJpeg(f, 1000, 0.6); const im = document.createElement("img"); im.src = rcpt; $("rcptThumb").replaceChildren(im); } catch (x) { rcpt = null; } };
   $("nAsk").onchange = () => { $("nPrice").disabled = $("nAsk").checked; if ($("nAsk").checked) $("nPrice").value = ""; };
-  $("copyBank").onclick = async () => { try { await navigator.clipboard.writeText(cfg.bank || ""); $("copyBank").textContent = "تم النسخ ✓"; } catch (e) { $("copyBank").textContent = "انسخها يدوياً"; } setTimeout(() => $("copyBank").textContent = "نسخ بيانات التحويل", 2500); };
+  const ibanOf = t => {
+    t = String(t || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+    const m = t.match(/SA[\d\s]{20,34}/i);
+    if (m) return m[0].replace(/\s/g, "").toUpperCase();
+    const runs = (t.match(/[\d][\d\s]{8,}[\d]/g) || []).map(x => x.replace(/\s/g, "")).sort((a, b) => b.length - a.length);
+    return runs[0] || t.trim();
+  };
+  $("copyBank").onclick = async () => {
+    const v = ibanOf(cfg.bank);
+    try { await navigator.clipboard.writeText(v); $("copyBank").textContent = "تم نسخ الآيبان ✓"; }
+    catch (e) { $("copyBank").textContent = "انسخه يدوياً"; }
+    setTimeout(() => $("copyBank").textContent = "نسخ رقم الآيبان", 2500);
+  };
   try { const last = JSON.parse(store.get("hr_seller") || "{}"); if (last.phone) $("mPhone").value = last.phone; } catch (e) {}
   try { const last = JSON.parse(store.get("hr_seller") || "{}"); if (last.phone) $("nPhone").value = last.phone; if (last.name) $("nName").value = last.name; } catch (e) {}
 
