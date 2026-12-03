@@ -157,7 +157,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
       <div class="meta" id="cPhoneTxt" style="text-align:center;margin-top:8px;color:var(--mut);direction:ltr"></div>
       <div class="cta" style="margin-top:14px">
         <a class="btn ghost sm" id="cShare" target="_blank" rel="noopener">مشاركة الإعلان</a>
-        <button class="red sm hide" id="cSoldBtn" type="button">تم البيع ✓</button>
+        <button class="red sm hide" id="cSoldBtn" type="button">بعت سيارتي ✓</button>
       </div>
       <div class="rep">
         <button type="button" class="ghost sm" id="repBtn">🚩 إبلاغ عن الإعلان</button>
@@ -201,6 +201,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
       <div><label for="nPhone">رقم جوالك</label><input id="nPhone" inputmode="numeric" required placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"></div>
     </div>
 
+
     <div class="pay">
       <div>رسوم الإعلان</div>
       <div class="amt"><span class="feeTxt">29</span> ريال</div>
@@ -227,8 +228,14 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
 <!-- ===== إعلاناتي ===== -->
 <main class="main hide" id="vMine">
   <h2 style="margin:4px 0 12px">إعلاناتي</h2>
+  <form class="form" id="mineLogin" style="max-width:none;margin-bottom:14px" autocomplete="off">
+    <div style="font-weight:700">اكتب رقم جوالك اللي نشرت فيه الإعلان</div>
+    <input id="mPhone" inputmode="numeric" placeholder="05xxxxxxxx" dir="ltr" style="text-align:right;margin-top:10px" required>
+    <button type="submit" class="sand" style="width:100%;margin-top:10px">عرض إعلاناتي</button>
+    <div id="mineMsg"></div>
+  </form>
   <div id="mineList"></div>
-  <div class="empty hide" id="mineEmpty">ما عندك إعلانات من هالجهاز. <br><a href="#new">أعلن عن سيارتك</a></div>
+  <div class="empty hide" id="mineEmpty">ما فيه إعلانات هنا. اكتب رقمك فوق، أو <a href="#new">أعلن عن سيارتك</a></div>
 </main>
 
 <!-- ===== لوحة المدير ===== -->
@@ -244,6 +251,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
     <div class="tabs">
       <button type="button" data-t="pend" class="on">بانتظار الموافقة <span id="pendN"></span></button>
       <button type="button" data-t="live">الإعلانات</button>
+      <button type="button" data-t="sreq">طلبات البيع <span id="sreqN"></span></button>
       <button type="button" data-t="reps">البلاغات <span id="repN"></span></button>
       <button type="button" data-t="bans">المحظورين</button>
       <button type="button" data-t="set">الإعدادات</button>
@@ -252,6 +260,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
     <div id="admMsg"></div>
     <section id="t-pend"><div id="pendList"></div><div class="empty hide" id="pendEmpty">ما فيه إعلانات جديدة.</div></section>
     <section id="t-live" class="hide"><div id="liveList"></div></section>
+    <section id="t-sreq" class="hide"><div id="sreqList"></div><div class="empty hide" id="sreqEmpty">ما فيه طلبات بيع.</div></section>
     <section id="t-reps" class="hide"><div id="repList"></div><div class="empty hide" id="repEmpty">ما فيه بلاغات.</div></section>
     <section id="t-bans" class="hide"><div id="banList"></div><div class="empty hide" id="banEmpty">ما فيه أرقام محظورة.</div></section>
     <section id="t-set" class="hide">
@@ -373,7 +382,7 @@ else start();
 
 function start() {
   const db = getFirestore(initializeApp(firebaseConfig));
-  const CARS = "hr_cars", PICS = "pics", RCPT = "hr_receipts", BANS = "hr_bans", SET = "hr_settings", REPS = "hr_reports";
+  const CARS = "hr_cars", PICS = "pics", RCPT = "hr_receipts", BANS = "hr_bans", SET = "hr_settings", REPS = "hr_reports", SREQ = "hr_soldreq";
   let cfg = { fee: 29, bank: "", days: 30 };
 
   // إعدادات عامة: الرسوم وبيانات التحويل
@@ -492,13 +501,17 @@ function start() {
       }
     } catch (e) {}
   }
+  async function askSold(c) {
+    await setDoc(doc(db, SREQ, c.id), { carId: c.id, title: `${c.brand} ${c.model} ${c.year}`, phone: c.phone, at: serverTimestamp() });
+  }
+  const SOLD_OK = "وصل طلبك ✓ بنتواصل معك على واتساب رقمك للتأكيد، وبعدها ينقفل الإعلان. مبروك البيع 🎉";
   $("cSoldBtn").onclick = async () => {
     if (!curCar) return;
     const b = $("cSoldBtn");
-    if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "متأكد؟ اضغط مرة ثانية"; setTimeout(() => { b.dataset.arm = ""; b.textContent = "تم البيع ✓"; }, 3000); return; }
+    if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "متأكد؟ اضغط مرة ثانية"; setTimeout(() => { b.dataset.arm = ""; b.textContent = "بعت سيارتي ✓"; }, 3000); return; }
     b.disabled = true;
-    try { await updateDoc(doc(db, CARS, curCar.id), { status: "sold", soldAt: serverTimestamp() }); say("carMsg", "مبروك البيع! 🎉 انقفل الإعلان.", true); listLoaded = false; openCar(curCar.id); }
-    catch (e) { say("carMsg", "ما انحفظ، جرّب مرة ثانية."); }
+    try { await askSold(curCar); show("cSoldBtn", false); say("carMsg", SOLD_OK, true); }
+    catch (e) { say("carMsg", "ما انرسل الطلب، جرّب مرة ثانية."); }
     b.disabled = false;
   };
   $("big").onclick = () => show("big", false);
@@ -530,6 +543,7 @@ function start() {
   $("nRcpt").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { rcpt = await toJpeg(f, 1000, 0.6); const im = document.createElement("img"); im.src = rcpt; $("rcptThumb").replaceChildren(im); } catch (x) { rcpt = null; } };
   $("nAsk").onchange = () => { $("nPrice").disabled = $("nAsk").checked; if ($("nAsk").checked) $("nPrice").value = ""; };
   $("copyBank").onclick = async () => { try { await navigator.clipboard.writeText(cfg.bank || ""); $("copyBank").textContent = "تم النسخ ✓"; } catch (e) { $("copyBank").textContent = "انسخها يدوياً"; } setTimeout(() => $("copyBank").textContent = "نسخ بيانات التحويل", 2500); };
+  try { const last = JSON.parse(store.get("hr_seller") || "{}"); if (last.phone) $("mPhone").value = last.phone; } catch (e) {}
   try { const last = JSON.parse(store.get("hr_seller") || "{}"); if (last.phone) $("nPhone").value = last.phone; if (last.name) $("nName").value = last.name; } catch (e) {}
 
   $("newForm").onsubmit = async e => {
@@ -564,6 +578,19 @@ function start() {
   };
 
   // ===== إعلاناتي =====
+  $("mineLogin").onsubmit = async e => {
+    e.preventDefault();
+    const phone = normPhone($("mPhone").value);
+    if (!phone) return say("mineMsg", "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام.");
+    try {
+      const qs = await getDocs(query(collection(db, CARS), where("phone", "==", phone)));
+      const ok = qs.docs.map(d => d.id);
+      if (!ok.length) return say("mineMsg", "ما لقينا إعلانات بهالرقم. تأكد منه، أو تواصل مع الإدارة.");
+      const my = myCars(); store.set("hr_my", JSON.stringify([...new Set([...ok, ...my])].slice(0, 50)));
+      store.set("hr_seller", JSON.stringify({ phone, name: "" }));
+      say("mineMsg", `لقينا ${ok.length} إعلان ✓`, true); loadMine();
+    } catch (x) { say("mineMsg", "تعذر البحث، جرّب مرة ثانية."); }
+  };
   async function loadMine() {
     const ids = myCars();
     show("mineEmpty", ids.length === 0);
@@ -573,16 +600,17 @@ function start() {
         const st = { pending: "⏳ بانتظار الموافقة", active: "✅ منشور", sold: "تم البيع", rejected: "❌ مرفوض" }[c.status] || c.status;
         const a = card(c); const t = document.createElement("div"); t.style.cssText = "padding:0 14px 12px;font-weight:700"; t.textContent = st;
         if (c.status === "rejected" && c.note) { const n = document.createElement("div"); n.style.cssText = "color:var(--red);font-weight:500"; n.textContent = c.note; t.append(n); }
-        const del = document.createElement("button"); del.type = "button"; del.className = "red sm"; del.textContent = "حذف الإعلان"; del.style.marginTop = "8px";
-        del.onclick = async ev => {
-          ev.preventDefault(); ev.stopPropagation();
-          if (del.dataset.arm !== "1") { del.dataset.arm = "1"; del.textContent = "متأكد؟ ينحذف نهائياً"; setTimeout(() => { del.dataset.arm = ""; del.textContent = "حذف الإعلان"; }, 3000); return; }
-          del.disabled = true;
-          try { const b = writeBatch(db); for (let i = 0; i < (c.nPics || 6); i++) b.delete(doc(db, CARS, id, PICS, "p" + i)); b.delete(doc(db, RCPT, id)); b.delete(doc(db, CARS, id)); await b.commit();
-            store.set("hr_my", JSON.stringify(myCars().filter(x => x !== id))); listLoaded = false; loadMine(); }
-          catch (e) { del.disabled = false; del.textContent = "ما انحذف، جرّب"; }
-        };
-        t.append(document.createElement("br"), del);
+        if (c.status === "active") {
+          const sb = document.createElement("button"); sb.type = "button"; sb.className = "red sm"; sb.textContent = "بعت سيارتي ✓"; sb.style.marginTop = "8px";
+          sb.onclick = async ev => {
+            ev.preventDefault(); ev.stopPropagation();
+            if (sb.dataset.arm !== "1") { sb.dataset.arm = "1"; sb.textContent = "متأكد؟ اضغط مرة ثانية"; setTimeout(() => { if (sb.isConnected && !sb.disabled) { sb.dataset.arm = ""; sb.textContent = "بعت سيارتي ✓"; } }, 3000); return; }
+            sb.disabled = true;
+            try { await askSold(c); sb.replaceWith(Object.assign(document.createElement("div"), { textContent: SOLD_OK, style: "color:var(--green,#1a7f37);font-weight:500;margin-top:6px" })); }
+            catch (e) { sb.disabled = false; sb.textContent = "ما انرسل، جرّب"; }
+          };
+          t.append(document.createElement("br"), sb);
+        }
         a.append(t); rows.push(a);
       } catch (e) {}
     }
@@ -606,7 +634,7 @@ function start() {
       $("logout").onclick = () => { store.del("hr_admin"); unsubs.forEach(u => u()); unsubs = []; adminInit(); };
       document.querySelectorAll(".tabs button[data-t]").forEach(b => b.onclick = () => {
         document.querySelectorAll(".tabs button[data-t]").forEach(x => x.classList.toggle("on", x === b));
-        ["pend", "live", "reps", "bans", "set"].forEach(t => show("t-" + t, t === b.dataset.t));
+        ["pend", "live", "sreq", "reps", "bans", "set"].forEach(t => show("t-" + t, t === b.dataset.t));
       });
       $("setForm").onsubmit = async e => { e.preventDefault();
         try { await setDoc(doc(db, SET, "public"), { fee: Number(digits($("sFee").value)) || 29, bank: $("sBank").value.trim().slice(0, 500), days: Number(digits($("sDays").value)) || 30 }); say("setMsg", "انحفظ ✓", true); }
@@ -631,6 +659,22 @@ function start() {
     }, () => say("admMsg", "تعذر تحميل الطلبات. تأكد من قواعد Firebase.")));
     unsubs.push(onSnapshot(query(collection(db, CARS), orderBy("approvedAt", "desc"), limit(100)), s => {
       $("liveList").replaceChildren(...s.docs.map(d => liveItem({ id: d.id, ...d.data() })));
+    }, () => {}));
+    unsubs.push(onSnapshot(collection(db, SREQ), s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(a.at) - tsMs(b.at));
+      $("sreqN").textContent = list.length ? `(${list.length})` : "";
+      show("sreqEmpty", list.length === 0);
+      $("sreqList").replaceChildren(...list.map(r => { const row = document.createElement("div"); row.className = "item"; row.style.gridTemplateColumns = "1fr";
+        const t = document.createElement("div"); const b = document.createElement("b"); b.textContent = "🚗 " + (r.title || r.carId); const m = document.createElement("div"); m.style.cssText = "color:var(--mut);font-size:14px;direction:rtl"; m.textContent = `${r.phone} · ${ago(tsMs(r.at))}`; t.append(b, m);
+        const acts = document.createElement("div"); acts.className = "acts";
+        const wa = document.createElement("a"); wa.className = "btn sm green"; wa.target = "_blank"; wa.rel = "noopener"; wa.textContent = "تأكيد بالواتساب";
+        wa.href = `https://wa.me/966${String(r.phone).slice(1)}?text=${encodeURIComponent(`السلام عليكم، معك إدارة حراج سيارات شرورة. وصلنا طلب إن سيارتك ${r.title || ""} انباعت، نقفل الإعلان؟`)}`;
+        const open = document.createElement("a"); open.className = "btn sm ghost"; open.href = "#car-" + r.carId; open.textContent = "فتح الإعلان";
+        acts.append(wa,
+          act("✅ تم البيع", "green", async () => { await updateDoc(doc(db, CARS, r.carId), { status: "sold", soldAt: serverTimestamp() }); await deleteDoc(doc(db, SREQ, r.id)); listLoaded = false; say("admMsg", "انقفل الإعلان ✓", true); }),
+          open,
+          act("رفض الطلب", "ghost", async () => { await deleteDoc(doc(db, SREQ, r.id)); }, true));
+        t.append(acts); row.append(t); return row; }));
     }, () => {}));
     unsubs.push(onSnapshot(collection(db, REPS), s => {
       const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.at) - tsMs(a.at));
@@ -695,6 +739,7 @@ function start() {
       acts.append(act("تم البيع", "ghost", async () => { await updateDoc(doc(db, CARS, c.id), { status: "sold", soldAt: serverTimestamp() }); listLoaded = false; }));
       acts.append(act("تمديد " + (cfg.days || 30) + " يوم", "ghost", async () => { await updateDoc(doc(db, CARS, c.id), { expiresAt: Timestamp.fromMillis(Math.max(Date.now(), exp || 0) + (cfg.days || 30) * 86400000) }); say("admMsg", "تمدد الإعلان ✓", true); }));
     }
+    if (c.status === "sold") acts.append(act("↩️ إرجاع للنشر", "ghost", async () => { await updateDoc(doc(db, CARS, c.id), { status: "active" }); listLoaded = false; say("admMsg", "رجع الإعلان ✓", true); }));
     acts.append(act("حذف", "red", async () => {
       const b = writeBatch(db); for (let i = 0; i < (c.nPics || 6); i++) b.delete(doc(db, CARS, c.id, PICS, "p" + i)); b.delete(doc(db, RCPT, c.id)); b.delete(doc(db, CARS, c.id)); await b.commit(); listLoaded = false; say("admMsg", "انحذف ✓", true);
     }, true));
