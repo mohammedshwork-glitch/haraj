@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14181f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حراج شرورة">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 <title>حراج سيارات شرورة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
@@ -187,7 +193,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
     <label class="chk"><input type="checkbox" id="nAsk"> على السوم (بدون سعر)</label>
     <label for="nDesc">الوصف</label>
     <textarea id="nDesc" maxlength="800" placeholder="حالة السيارة، الصيانة، الحوادث، الإضافات…"></textarea>
-    <label>صور السيارة (لين 6 صور)</label>
+    <label>صور السيارة (من 4 إلى 6 صور) <span id="picCount" style="color:var(--mut);font-weight:500"></span></label>
     <input type="file" id="nPics" accept="image/*" multiple>
     <div class="thumbs" id="picThumbs"></div>
     <div class="two">
@@ -512,6 +518,7 @@ function start() {
   // ===== إضافة سيارة =====
   let pics = [], rcpt = null;
   function renderPics() {
+    $("picCount").textContent = pics.length ? `– ${pics.length} من 6` + (pics.length < 4 ? ` (باقي ${4 - pics.length})` : " ✓") : "";
     $("picThumbs").replaceChildren(...pics.map((p, i) => { const d = document.createElement("div"); const im = document.createElement("img"); im.src = p.thumb; const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.onclick = () => { pics.splice(i, 1); renderPics(); }; d.append(im, x); return d; }));
   }
   $("nPics").onchange = async e => {
@@ -530,7 +537,7 @@ function start() {
     const phone = normPhone($("nPhone").value), model = $("nModel").value.trim(), ask = $("nAsk").checked, price = ask ? 0 : Number(digits($("nPrice").value));
     if (!model) return say("newMsg", "اكتب موديل السيارة.");
     if (!ask && (!price || price < 1000)) return say("newMsg", "اكتب السعر، أو اختر «على السوم».");
-    if (!pics.length) return say("newMsg", "أضف صورة وحدة على الأقل للسيارة.");
+    if (pics.length < 4) return say("newMsg", `لازم 4 صور على الأقل للسيارة (أضفت ${pics.length}).`);
     if (!phone) return say("newMsg", "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام.");
     if (!rcpt) return say("newMsg", "ارفع صورة إيصال التحويل.");
     if (!$("nAgree").checked) return say("newMsg", "لازم توافق على الشروط وسياسة الخصوصية.");
