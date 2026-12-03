@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>حراج سيارات شرورة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: سوق شعبي سريع وموثوق
+   IDEA: لوحة معرض السيارات على طريق شرورة
+   PICTURE: بطاقات السيارات بصورها كبيرة، والسعر على شريط رملي
+   COLOUR and TYPE: أسفلت #14181F، رملي #F2B233، أبيض / Cairo
+   LAYOUT: عمود للجوال، شبكة بطاقات على الشاشات الأعرض */
+:root{--bg:#f4f2ee;--card:#fff;--ink:#14181f;--mut:#6b7280;--line:#e6e2da;--sand:#f2b233;--sand2:#e09a12;--asph:#14181f;--ok:#1f9d55;--red:#d64545}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.hide{display:none!important}
+button,.btn{font:700 17px Cairo,sans-serif;border:0;border-radius:14px;min-height:50px;padding:10px 18px;background:var(--asph);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+button:disabled{opacity:.45}
+.sand{background:var(--sand);color:var(--asph)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.green{background:#25a35a}
+.red{background:var(--red)}
+.sm{min-height:40px;font-size:15px;padding:6px 14px;border-radius:12px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:11px 13px;min-height:50px}
+textarea{min-height:100px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sand)}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.msg{padding:12px 14px;border-radius:12px;margin-top:12px;font-size:15px;background:#d6454518;color:var(--red)}
+.msg.good{background:#1f9d5518;color:var(--ok)}
+/* الهيدر */
+.top{background:var(--asph);color:#fff;padding:18px 16px 22px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(90deg,var(--sand) 0 46px,transparent 46px 80px)}
+.wrap{max-width:1100px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand svg{flex:none}
+.brand b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+.brand small{color:#c9cdd4;font-size:13px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cta{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.main{padding:16px;max-width:1100px;margin:0 auto}
+/* الفلاتر */
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;background:#fff;border-radius:18px;padding:12px;border:1px solid var(--line)}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+/* البطاقات */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.car{background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line);text-decoration:none;display:flex;flex-direction:column;position:relative}
+.car img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd;display:block}
+.car .b{padding:10px 14px 14px}
+.car h3{margin:0;font-size:19px;line-height:1.3}
+.car .meta{color:var(--mut);font-size:14px}
+.price{display:inline-block;background:var(--sand);color:var(--asph);font-weight:900;border-radius:10px;padding:2px 12px 4px;margin-top:6px;font-size:18px}
+.price.ask{background:var(--asph);color:var(--sand)}
+.badge{position:absolute;top:10px;right:10px;background:var(--asph);color:var(--sand);font-weight:900;font-size:13px;border-radius:99px;padding:3px 12px 5px}
+.badge.sold{background:var(--red);color:#fff;right:auto;left:10px}
+.car.isSold img{filter:grayscale(1) brightness(.85)}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+/* التفاصيل */
+.sheet{background:#fff;border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#111}
+.gal img{flex:none;width:100%;aspect-ratio:4/3;object-fit:contain;scroll-snap-align:center;background:#111}
+.dots{text-align:center;color:var(--mut);font-size:13px;padding:6px}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.specs div{background:var(--bg);border-radius:12px;padding:8px 12px}
+.specs span{display:block;color:var(--mut);font-size:13px}
+.specs b{font-size:17px}
+.desc{white-space:pre-wrap;overflow-wrap:anywhere}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+/* النموذج */
+.form{background:#fff;border-radius:20px;border:1px solid var(--line);padding:18px;max-width:640px;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs div{position:relative}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:10px}
+.thumbs button{position:absolute;top:-6px;left:-6px;min-height:26px;width:26px;padding:0;border-radius:50%;font-size:14px;background:var(--red)}
+.pay{background:var(--asph);color:#fff;border-radius:16px;padding:16px;margin-top:18px}
+.pay .amt{font-size:34px;font-weight:900;color:var(--sand);line-height:1.1}
+.pay pre{font:inherit;white-space:pre-wrap;margin:8px 0 0;background:#ffffff14;border-radius:10px;padding:10px;user-select:all}
+.chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700}
+.chk input{width:22px;min-height:22px;height:22px}
+/* لوحة المدير */
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:10px 0 14px}
+.tabs button{flex:none;min-height:44px;font-size:15px;background:#fff;color:var(--ink);border:2px solid var(--line)}
+.tabs button.on{background:var(--asph);color:#fff;border-color:var(--asph)}
+.item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:110px 1fr;gap:12px;margin-bottom:10px}
+.item img{width:110px;height:82px;object-fit:cover;border-radius:10px;cursor:pointer;background:#ddd}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rcpt{width:100%;max-height:none;border-radius:10px}
+#big{position:fixed;inset:0;background:#000e;display:grid;place-items:center;z-index:20}
+#big img{max-width:94vw;max-height:88vh;border-radius:12px}
+.legal h3{margin:18px 0 6px;font-size:18px}.legal p,.legal li{line-height:1.8;color:#333}.legal ul{padding-inline-start:20px;margin:4px 0}
+.rep{margin-top:14px;text-align:center}.rep select{margin:8px 0}
+.foot{text-align:center;color:var(--mut);font-size:13px;padding:24px 10px 40px}
+.setup{background:#fff4cc;color:#4a3a00;padding:14px;border-radius:12px;margin:16px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="topbar">
+      <a class="brand" href="#">
+        <svg width="54" height="54" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#f2b233"/><path d="M12 38l4-10c1-3 3-4 6-4h20c3 0 5 1 6 4l4 10v8h-4a4 4 0 0 1-8 0H24a4 4 0 0 1-8 0h-4z" fill="#14181f"/><path d="M19 32l2.5-5c.5-1 1.2-1.5 2.5-1.5h16c1.3 0 2 .5 2.5 1.5L45 32z" fill="#f2b233"/><circle cx="20" cy="46" r="3.2" fill="#f2b233"/><circle cx="44" cy="46" r="3.2" fill="#f2b233"/></svg>
+        <span><b>حراج سيارات شرورة</b><small>بيع واشترِ سيارتك في شرورة</small></span>
+      </a>
+      <a class="btn sm ghost" style="color:#fff;border-color:#ffffff40" href="#mine">إعلاناتي</a>
+    </div>
+    <div class="cta">
+      <a class="btn sand" href="#new">+ أعلن عن سيارتك – <span class="feeTxt">29</span> ريال</a>
+    </div>
+  </div>
+</header>
+
+<div class="setup hide" id="setup">باقي خطوة: الصق إعدادات Firebase في أعلى السكربت (firebaseConfig).</div>
+
+<!-- ===== التصفح ===== -->
+<main class="main" id="vList">
+  <div class="filters">
+    <input class="q" id="fq" placeholder="ابحث: كامري، يوكن، 2020…" autocomplete="off">
+    <select id="fBrand"><option value="">كل الشركات</option></select>
+    <select id="fYear"><option value="">كل السنوات</option></select>
+    <select id="fPrice"><option value="">كل الأسعار</option><option value="30000">أقل من 30 ألف</option><option value="60000">أقل من 60 ألف</option><option value="100000">أقل من 100 ألف</option><option value="200000">أقل من 200 ألف</option><option value="ask">على السوم فقط</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty hide" id="empty">ما فيه سيارات تطابق البحث.</div>
+  <div style="text-align:center;margin-top:16px"><button class="ghost hide" id="more" type="button">عرض المزيد</button></div>
+  <div class="empty" id="loading">جاري التحميل…</div>
+</main>
+
+<!-- ===== صفحة السيارة ===== -->
+<main class="main hide" id="vCar">
+  <a href="#" class="btn sm ghost" style="margin-bottom:12px">→ رجوع</a>
+  <div class="sheet">
+    <div class="gal" id="gal"></div>
+    <div class="dots" id="dots"></div>
+    <div style="padding:6px 18px 20px">
+      <div id="soldBar" class="msg hide" style="margin:0 0 10px;font-weight:900">تم بيع هذي السيارة</div>
+      <h1 id="cTitle" style="margin:0;font-size:26px;line-height:1.25"></h1>
+      <div id="cPrice"></div>
+      <div class="specs" id="specs"></div>
+      <div class="desc" id="cDesc"></div>
+      <div class="contact" id="contact">
+        <a class="btn green" id="cWa" target="_blank" rel="noopener">واتساب</a>
+        <a class="btn" id="cCall">اتصال</a>
+      </div>
+      <div class="meta" id="cPhoneTxt" style="text-align:center;margin-top:8px;color:var(--mut);direction:ltr"></div>
+      <div class="cta" style="margin-top:14px">
+        <a class="btn ghost sm" id="cShare" target="_blank" rel="noopener">مشاركة الإعلان</a>
+        <button class="red sm hide" id="cSoldBtn" type="button">تم البيع ✓</button>
+      </div>
+      <div class="rep">
+        <button type="button" class="ghost sm" id="repBtn">🚩 إبلاغ عن الإعلان</button>
+        <div id="repBox" class="hide">
+          <select id="repWhy"><option>نصب أو احتيال</option><option>السيارة مباعة أو غير موجودة</option><option>معلومات أو صور غير صحيحة</option><option>محتوى مخالف</option><option>سبب آخر</option></select>
+          <button type="button" class="red sm" id="repSend">إرسال البلاغ</button>
+        </div>
+      </div>
+      <div id="carMsg"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== إضافة سيارة ===== -->
+<main class="main hide" id="vNew">
+  <form class="form" id="newForm" autocomplete="on">
+    <h2 style="margin:0">أعلن عن سيارتك</h2>
+    <div style="color:var(--mut)">إعلانك ينزل بعد ما نتأكد من التحويل.</div>
+    <div class="two">
+      <div><label for="nBrand">الشركة</label><select id="nBrand" required></select></div>
+      <div><label for="nModel">الموديل</label><input id="nModel" required maxlength="30" placeholder="كامري، يوكن، اكسنت…"></div>
+    </div>
+    <div class="two">
+      <div><label for="nYear">سنة الصنع</label><select id="nYear" required></select></div>
+      <div><label for="nKm">الممشى (كم)</label><input id="nKm" inputmode="numeric" maxlength="7" placeholder="120000"></div>
+    </div>
+    <div class="two">
+      <div><label for="nGear">القير</label><select id="nGear"><option>أوتوماتيك</option><option>عادي</option></select></div>
+      <div><label for="nCity">الموقع</label><select id="nCity"><option>شرورة</option><option>الوديعة</option><option>نجران</option><option>أخرى</option></select></div>
+    </div>
+    <label for="nPrice">السعر (ريال)</label>
+    <input id="nPrice" inputmode="numeric" maxlength="8" placeholder="45000">
+    <label class="chk"><input type="checkbox" id="nAsk"> على السوم (بدون سعر)</label>
+    <label for="nDesc">الوصف</label>
+    <textarea id="nDesc" maxlength="800" placeholder="حالة السيارة، الصيانة، الحوادث، الإضافات…"></textarea>
+    <label>صور السيارة (لين 6 صور)</label>
+    <input type="file" id="nPics" accept="image/*" multiple>
+    <div class="thumbs" id="picThumbs"></div>
+    <div class="two">
+      <div><label for="nName">اسمك</label><input id="nName" maxlength="25" placeholder="أبو فهد"></div>
+      <div><label for="nPhone">رقم جوالك</label><input id="nPhone" inputmode="numeric" required placeholder="05xxxxxxxx" dir="ltr" style="text-align:right"></div>
+    </div>
+
+    <div class="pay">
+      <div>رسوم الإعلان</div>
+      <div class="amt"><span class="feeTxt">29</span> ريال</div>
+      <div style="margin-top:6px">حوّل المبلغ على:</div>
+      <pre id="bankTxt">—</pre>
+      <button type="button" class="sand sm" id="copyBank" style="margin-top:8px">نسخ بيانات التحويل</button>
+      <label for="nRcpt" style="color:#fff">صورة إيصال التحويل</label>
+      <input type="file" id="nRcpt" accept="image/*" required style="background:#fff">
+      <div class="thumbs" id="rcptThumb"></div>
+    </div>
+
+    <label class="chk" style="margin-top:14px;font-weight:500"><input type="checkbox" id="nAgree" required> أوافق على <a href="#terms" target="_blank">شروط الاستخدام وسياسة الخصوصية</a>، وأقرّ إن بيانات السيارة صحيحة وإني مالكها أو مفوّض ببيعها.</label>
+    <button type="submit" class="sand" id="sendBtn" style="width:100%;margin-top:16px;font-size:19px">إرسال الإعلان</button>
+    <div id="newMsg"></div>
+  </form>
+  <div class="form hide" id="sentBox" style="text-align:center">
+    <div style="font-size:60px;line-height:1">✓</div>
+    <h2 style="margin:6px 0">وصلنا إعلانك!</h2>
+    <p style="color:var(--mut)">بنراجع التحويل وننزّل إعلانك قريب. تقدر تتابعه من "إعلاناتي".</p>
+    <a class="btn sand" href="#mine">إعلاناتي</a>
+  </div>
+</main>
+
+<!-- ===== إعلاناتي ===== -->
+<main class="main hide" id="vMine">
+  <h2 style="margin:4px 0 12px">إعلاناتي</h2>
+  <div id="mineList"></div>
+  <div class="empty hide" id="mineEmpty">ما عندك إعلانات من هالجهاز. <br><a href="#new">أعلن عن سيارتك</a></div>
+</main>
+
+<!-- ===== لوحة المدير ===== -->
+<main class="main hide" id="vAdmin">
+  <form class="form" id="pinForm" style="max-width:420px">
+    <h2 style="margin:0">دخول المدير</h2>
+    <label for="pin">الرقم السري</label>
+    <input id="pin" type="password" inputmode="numeric" required>
+    <button type="submit" style="width:100%;margin-top:12px">دخول</button>
+    <div id="pinMsg"></div>
+  </form>
+  <div id="panel" class="hide">
+    <div class="tabs">
+      <button type="button" data-t="pend" class="on">بانتظار الموافقة <span id="pendN"></span></button>
+      <button type="button" data-t="live">الإعلانات</button>
+      <button type="button" data-t="reps">البلاغات <span id="repN"></span></button>
+      <button type="button" data-t="bans">المحظورين</button>
+      <button type="button" data-t="set">الإعدادات</button>
+      <button type="button" id="logout" class="ghost">خروج</button>
+    </div>
+    <div id="admMsg"></div>
+    <section id="t-pend"><div id="pendList"></div><div class="empty hide" id="pendEmpty">ما فيه إعلانات جديدة.</div></section>
+    <section id="t-live" class="hide"><div id="liveList"></div></section>
+    <section id="t-reps" class="hide"><div id="repList"></div><div class="empty hide" id="repEmpty">ما فيه بلاغات.</div></section>
+    <section id="t-bans" class="hide"><div id="banList"></div><div class="empty hide" id="banEmpty">ما فيه أرقام محظورة.</div></section>
+    <section id="t-set" class="hide">
+      <form class="form" id="setForm" style="max-width:none">
+        <h3 style="margin:0">رسوم الإعلان وبيانات التحويل</h3>
+        <label for="sFee">رسوم الإعلان (ريال)</label><input id="sFee" inputmode="numeric">
+        <label for="sBank">بيانات التحويل (تطلع للمعلن)</label>
+        <textarea id="sBank" placeholder="بنك الراجحي&#10;الاسم: …&#10;الآيبان: SA…&#10;أو STC Pay: 05…"></textarea>
+        <label for="sDays">مدة الإعلان (أيام)</label><input id="sDays" inputmode="numeric">
+        <button type="submit" style="margin-top:12px">حفظ</button>
+        <div id="setMsg"></div>
+      </form>
+      <form class="form" id="pinChange" style="max-width:none;margin-top:14px" autocomplete="off">
+        <h3 style="margin:0">تغيير الرقم السري</h3>
+        <div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <input id="pinOld" type="password" inputmode="numeric" placeholder="الحالي" required style="margin-top:12px">
+          <input id="pinNew" type="password" inputmode="numeric" placeholder="الجديد" required style="margin-top:12px">
+          <input id="pinNew2" type="password" inputmode="numeric" placeholder="أعد الجديد" required style="margin-top:12px">
+        </div>
+        <button type="submit" style="margin-top:12px">حفظ الرقم الجديد</button>
+        <div id="pinChMsg"></div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<!-- ===== الشروط والخصوصية ===== -->
+<main class="main hide" id="vTerms">
+  <a href="#" class="btn sm ghost" style="margin-bottom:12px">→ رجوع</a>
+  <div class="form legal" style="max-width:760px">
+    <h2 style="margin:0">شروط الاستخدام وسياسة الخصوصية</h2>
+    <h3>1. عن الموقع</h3>
+    <p>حراج سيارات شرورة منصة إعلانات مبوّبة لعرض السيارات المستعملة. الموقع <b>وسيط إعلاني فقط</b>: ما يبيع ولا يشتري ولا يستلم قيمة أي سيارة، والتفاوض والبيع والتسليم ونقل الملكية تتم بين البائع والمشتري مباشرة وعلى مسؤوليتهم.</p>
+    <h3>2. رسوم الإعلان</h3>
+    <ul>
+      <li>رسوم نشر الإعلان <b><span class="feeTxt">29</span> ريال</b> عن الإعلان الواحد، لمدة <span class="daysTxt">30</span> يوم من تاريخ النشر.</li>
+      <li>ينشر الإعلان بعد التأكد من وصول التحويل ومراجعة المحتوى.</li>
+      <li>إذا رُفض الإعلان لسبب من الإدارة مع وصول التحويل، تُرجع الرسوم أو يُعدّل الإعلان ويُنشر.</li>
+      <li>الرسوم ما تُسترد بعد نشر الإعلان، ولا إذا حُذف بسبب مخالفة الشروط.</li>
+    </ul>
+    <h3>3. التزامات المعلن</h3>
+    <ul>
+      <li>أن تكون مالك السيارة أو مفوّض نظامياً ببيعها.</li>
+      <li>أن تكون البيانات والصور والسعر صحيحة، وتوضّح الحوادث والعيوب المعروفة.</li>
+      <li>يُمنع: السيارات المسروقة أو المرهونة دون إفصاح، الإعلانات الوهمية، طلب عربون أو تحويل قبل المعاينة، أو أي محتوى مخالف للأنظمة والآداب العامة.</li>
+      <li>للإدارة حق رفض أو حذف أي إعلان وحظر أي رقم يخالف الشروط.</li>
+    </ul>
+    <h3>4. نصائح للمشتري</h3>
+    <ul>
+      <li>عاين السيارة بنفسك، وافحصها في مركز فحص معتمد قبل الشراء.</li>
+      <li>لا تحوّل أي مبلغ قبل المعاينة، وتأكد من هوية البائع وأوراق السيارة.</li>
+      <li>نقل الملكية يكون عبر القنوات الرسمية (أبشر).</li>
+      <li>إذا شكّيت في إعلان، اضغط «إبلاغ عن الإعلان».</li>
+    </ul>
+    <h3>5. سياسة الخصوصية</h3>
+    <p><b>وش نجمع:</b> اسمك (اختياري)، رقم جوالك، بيانات السيارة وصورها، وصورة إيصال التحويل.</p>
+    <p><b>ليش:</b> رقم الجوال والاسم يظهرون في إعلانك عشان يتواصل معك المشتري. الإيصال للتأكد من الدفع فقط.</p>
+    <ul>
+      <li>بنشر إعلانك، أنت توافق إن رقمك واسمك يظهرون للعامة داخل الإعلان.</li>
+      <li>صورة الإيصال ما تظهر لأحد غير الإدارة، <b>وتنحذف بعد مراجعة الطلب</b>.</li>
+      <li>ما نبيع بياناتك ولا نشاركها مع أي جهة، إلا إذا طلبتها جهة رسمية نظامياً.</li>
+      <li>يحفظ الموقع في جهازك قائمة إعلاناتك واسمك ورقمك لتسهيل النشر مرة ثانية، ولا نستخدم ملفات تتبّع أو إعلانات خارجية.</li>
+      <li>البيانات محفوظة على خدمات Google Firebase.</li>
+      <li>من حقك تطلب الاطلاع على بياناتك أو تصحيحها أو حذفها، وتقدر تحذف إعلانك بنفسك من «إعلاناتي».</li>
+    </ul>
+    <h3>6. التواصل</h3>
+    <p>لأي استفسار أو طلب أو شكوى: تواصل مع إدارة <b>لايف شرورة</b>.</p>
+    <p style="color:var(--mut);font-size:13px">آخر تحديث: ديسمبر 2026</p>
+  </div>
+</main>
+
+<div id="big" class="hide"><img id="bigImg" alt=""></div>
+<div class="foot">حراج سيارات شرورة · برعاية <b>لايف شرورة</b> · <a href="#terms">الشروط والخصوصية</a> · <a href="#admin">الإدارة</a><br>الموقع وسيط إعلاني فقط، والبيع والشراء بين الطرفين مباشرة.</div>
+
+<script type="module">
+/* ============ الإعدادات ============ */
+const firebaseConfig = {
+  apiKey: "AIzaSyDxhIojxNtCdmoCO1pFVpxn1CjbTE5YmBg",
+  authDomain: "haraj-sharurah.firebaseapp.com",
+  projectId: "haraj-sharurah",
+  storageBucket: "haraj-sharurah.firebasestorage.app",
+  messagingSenderId: "714576178576",
+  appId: "1:714576178576:web:480b5356a4766aceb61715"
+};
+const ADMIN_PIN = "0055";   // الرقم السري المبدئي للمدير (غيّره من لوحة المدير)
+const PAGE = 24;            // كم سيارة تنعرض في كل دفعة
+/* =================================== */
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle("hide", !on);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const say = (box, text, good) => { const d = document.createElement("div"); d.className = "msg" + (good ? " good" : ""); d.textContent = text; $(box).replaceChildren(d); if (good) setTimeout(() => d.remove(), 4000); };
+const digits = s => String(s || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g, "");
+const normPhone = s => { let p = digits(s); if (p.startsWith("00966")) p = "0" + p.slice(5); else if (p.startsWith("966")) p = "0" + p.slice(3); else if (p.startsWith("5") && p.length === 9) p = "0" + p; return /^05\d{8}$/.test(p) ? p : null; };
+const fmtN = n => Number(n).toLocaleString("en-US");
+const tsMs = t => t?.toMillis ? t.toMillis() : 0;
+const ago = ms => { const m = Math.floor((Date.now() - ms) / 60000); if (m < 60) return m <= 1 ? "الحين" : `قبل ${m} دقيقة`; const h = Math.floor(m / 60); if (h < 24) return `قبل ${h} ساعة`; const d = Math.floor(h / 24); return d === 1 ? "أمس" : `قبل ${d} يوم`; };
+const BRANDS = ["تويوتا", "هيونداي", "نيسان", "كيا", "فورد", "شفروليه", "جي ام سي", "لكزس", "هوندا", "مازدا", "ميتسوبيشي", "إيسوزو", "جيب", "دودج", "مرسيدس", "بي ام دبليو", "شانجان", "جيلي", "إم جي", "هافال", "أخرى"];
+const thisYear = new Date().getFullYear();
+const years = Array.from({ length: 40 }, (_, i) => thisYear + 1 - i);
+
+// ===== ضغط الصور قبل الرفع =====
+async function toJpeg(file, max, q) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", q);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+if (!firebaseConfig.apiKey) { show("setup", true); show("loading", false); }
+else start();
+
+function start() {
+  const db = getFirestore(initializeApp(firebaseConfig));
+  const CARS = "hr_cars", PICS = "pics", RCPT = "hr_receipts", BANS = "hr_bans", SET = "hr_settings", REPS = "hr_reports";
+  let cfg = { fee: 29, bank: "", days: 30 };
+
+  // إعدادات عامة: الرسوم وبيانات التحويل
+  onSnapshot(doc(db, SET, "public"), s => {
+    if (s.exists()) cfg = { ...cfg, ...s.data() };
+    document.querySelectorAll(".feeTxt").forEach(e => e.textContent = cfg.fee);
+    document.querySelectorAll(".daysTxt").forEach(e => e.textContent = cfg.days);
+    $("bankTxt").textContent = cfg.bank || "بيانات التحويل بتنضاف قريب";
+    if ($("sFee")) { $("sFee").value = cfg.fee; $("sBank").value = cfg.bank || ""; $("sDays").value = cfg.days; }
+  }, () => {});
+
+  // تعبئة القوائم
+  const opt = (sel, list) => sel.append(...list.map(v => { const o = document.createElement("option"); o.textContent = v; o.value = v; return o; }));
+  opt($("fBrand"), BRANDS); opt($("nBrand"), BRANDS); opt($("fYear"), years.map(String)); opt($("nYear"), years.map(String));
+  $("nYear").value = String(thisYear);
+
+  // ===== التوجيه =====
+  const views = ["vList", "vCar", "vNew", "vMine", "vAdmin", "vTerms"];
+  function route() {
+    const h = location.hash.slice(1);
+    let v = "vList";
+    if (h.startsWith("car-")) v = "vCar"; else if (h === "new") v = "vNew"; else if (h === "mine") v = "vMine"; else if (h === "admin") v = "vAdmin"; else if (h === "terms") v = "vTerms";
+    views.forEach(x => show(x, x === v));
+    window.scrollTo(0, 0);
+    if (v === "vList") loadList(false);
+    if (v === "vCar") openCar(h.slice(4));
+    if (v === "vMine") loadMine();
+    if (v === "vAdmin") adminInit();
+    if (v === "vNew") { show("newForm", true); show("sentBox", false); }
+  }
+  window.addEventListener("hashchange", route);
+
+  // ===== قائمة السيارات =====
+  let cars = [], lastDoc = null, listLoaded = false;
+  async function loadList(more) {
+    if (listLoaded && !more) { renderList(); return; }
+    show("loading", !more);
+    try {
+      let q = query(collection(db, CARS), orderBy("approvedAt", "desc"), limit(PAGE));
+      if (more && lastDoc) q = query(collection(db, CARS), orderBy("approvedAt", "desc"), startAfter(lastDoc), limit(PAGE));
+      const s = await getDocs(q);
+      if (s.docs.length) lastDoc = s.docs[s.docs.length - 1];
+      const got = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      cars = more ? cars.concat(got) : got;
+      listLoaded = true;
+      show("more", s.docs.length === PAGE);
+    } catch (e) { $("loading").textContent = "تعذر التحميل، تأكد من الإنترنت."; return; }
+    show("loading", false); renderList();
+  }
+  const visible = c => {
+    if (c.status === "active") return !c.expiresAt || tsMs(c.expiresAt) > Date.now();
+    if (c.status === "sold") return Date.now() - tsMs(c.soldAt) < 3 * 86400000; // المباع يظل 3 أيام
+    return false;
+  };
+  function card(c) {
+    const a = document.createElement("a"); a.className = "car" + (c.status === "sold" ? " isSold" : ""); a.href = "#car-" + c.id;
+    const img = document.createElement("img"); img.loading = "lazy"; img.alt = ""; if (c.thumb) img.src = c.thumb; a.append(img);
+    if (c.featured && c.status !== "sold") { const b = document.createElement("span"); b.className = "badge"; b.textContent = "⭐ مميز"; a.append(b); }
+    if (c.status === "sold") { const b = document.createElement("span"); b.className = "badge sold"; b.textContent = "تم البيع"; a.append(b); }
+    const b = document.createElement("div"); b.className = "b";
+    const h = document.createElement("h3"); h.textContent = `${c.brand} ${c.model} ${c.year}`;
+    const m = document.createElement("div"); m.className = "meta"; m.textContent = [c.km ? fmtN(c.km) + " كم" : "", c.gear, c.city, ago(tsMs(c.approvedAt))].filter(Boolean).join(" · ");
+    const p = document.createElement("span"); p.className = "price" + (c.price ? "" : " ask"); p.textContent = c.price ? fmtN(c.price) + " ريال" : "على السوم";
+    b.append(h, m, p); a.append(b); return a;
+  }
+  function renderList() {
+    const q = $("fq").value.trim().toLowerCase(), br = $("fBrand").value, yr = $("fYear").value, pr = $("fPrice").value;
+    const list = cars.filter(visible).filter(c => {
+      if (br && c.brand !== br) return false;
+      if (yr && String(c.year) !== yr) return false;
+      if (pr === "ask" && c.price) return false;
+      if (pr && pr !== "ask" && (!c.price || c.price > Number(pr))) return false;
+      if (q && !`${c.brand} ${c.model} ${c.year} ${c.desc || ""} ${c.city}`.toLowerCase().includes(q)) return false;
+      return true;
+    }).sort((a, b) => (b.featured && b.status !== "sold" ? 1 : 0) - (a.featured && a.status !== "sold" ? 1 : 0));
+    $("grid").replaceChildren(...list.map(card));
+    show("empty", list.length === 0 && listLoaded);
+  }
+  ["fq", "fBrand", "fYear", "fPrice"].forEach(id => $(id).addEventListener("input", renderList));
+  $("more").onclick = () => loadList(true);
+
+  // ===== صفحة السيارة =====
+  const myCars = () => { try { return JSON.parse(store.get("hr_my") || "[]"); } catch (e) { return []; } };
+  let curCar = null;
+  async function openCar(id) {
+    $("cTitle").textContent = "…"; $("gal").replaceChildren(); $("specs").replaceChildren(); $("cDesc").textContent = ""; $("carMsg").replaceChildren();
+    let c;
+    try { const s = await getDoc(doc(db, CARS, id)); if (!s.exists()) { $("cTitle").textContent = "الإعلان غير موجود أو انحذف"; show("contact", false); return; } c = { id, ...s.data() }; }
+    catch (e) { $("cTitle").textContent = "تعذر التحميل"; return; }
+    curCar = c;
+    const mine = myCars().includes(id);
+    $("cTitle").textContent = `${c.brand} ${c.model} ${c.year}`;
+    const p = document.createElement("span"); p.className = "price" + (c.price ? "" : " ask"); p.textContent = c.price ? fmtN(c.price) + " ريال" : "على السوم"; $("cPrice").replaceChildren(p);
+    const sp = [["الشركة", c.brand], ["الموديل", c.model], ["السنة", c.year], ["الممشى", c.km ? fmtN(c.km) + " كم" : "—"], ["القير", c.gear], ["الموقع", c.city], ["المعلن", c.name || "—"], ["نُشر", c.approvedAt ? ago(tsMs(c.approvedAt)) : "بانتظار الموافقة"]];
+    $("specs").replaceChildren(...sp.map(([k, v]) => { const d = document.createElement("div"); const s = document.createElement("span"); s.textContent = k; const b = document.createElement("b"); b.textContent = v; d.append(s, b); return d; }));
+    $("cDesc").textContent = c.desc || "";
+    const sold = c.status === "sold";
+    show("soldBar", sold); show("contact", !sold && c.status === "active");
+    const intl = "966" + c.phone.slice(1);
+    $("cWa").href = `https://wa.me/${intl}?text=${encodeURIComponent(`السلام عليكم، بخصوص ${c.brand} ${c.model} ${c.year} المعروضة في حراج سيارات شرورة`)}`;
+    $("cCall").href = "tel:" + c.phone; $("cPhoneTxt").textContent = sold ? "" : c.phone;
+    const link = location.href.split("#")[0] + "#car-" + id;
+    $("cShare").href = "https://wa.me/?text=" + encodeURIComponent(`${c.brand} ${c.model} ${c.year} – ${c.price ? fmtN(c.price) + " ريال" : "على السوم"}\n${link}`);
+    show("cSoldBtn", mine && c.status === "active");
+    show("repBox", false); show("repBtn", !mine && c.status === "active");
+    // الصور
+    const imgs = [];
+    if (c.thumb) imgs.push(c.thumb);
+    $("gal").replaceChildren(...imgs.map(src => { const i = document.createElement("img"); i.src = src; i.alt = ""; return i; }));
+    try {
+      const ps = await getDocs(collection(db, CARS, id, PICS));
+      const full = ps.docs.sort((a, b) => a.id.localeCompare(b.id)).map(d => d.data().data).filter(Boolean);
+      if (full.length && curCar?.id === id) {
+        $("gal").replaceChildren(...full.map(src => { const i = document.createElement("img"); i.src = src; i.alt = ""; i.onclick = () => { $("bigImg").src = src; show("big", true); }; return i; }));
+        $("dots").textContent = full.length > 1 ? `${full.length} صور – اسحب للجنب` : "";
+      }
+    } catch (e) {}
+  }
+  $("cSoldBtn").onclick = async () => {
+    if (!curCar) return;
+    const b = $("cSoldBtn");
+    if (b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "متأكد؟ اضغط مرة ثانية"; setTimeout(() => { b.dataset.arm = ""; b.textContent = "تم البيع ✓"; }, 3000); return; }
+    b.disabled = true;
+    try { await updateDoc(doc(db, CARS, curCar.id), { status: "sold", soldAt: serverTimestamp() }); say("carMsg", "مبروك البيع! 🎉 انقفل الإعلان.", true); listLoaded = false; openCar(curCar.id); }
+    catch (e) { say("carMsg", "ما انحفظ، جرّب مرة ثانية."); }
+    b.disabled = false;
+  };
+  $("big").onclick = () => show("big", false);
+  $("repBtn").onclick = () => show("repBox", true);
+  $("repSend").onclick = async () => {
+    if (!curCar) return;
+    const key = "hr_rep_" + curCar.id;
+    if (store.get(key)) { show("repBox", false); return say("carMsg", "وصلنا بلاغك عن هالإعلان من قبل. شكراً.", true); }
+    $("repSend").disabled = true;
+    try {
+      await setDoc(doc(collection(db, REPS)), { carId: curCar.id, title: `${curCar.brand} ${curCar.model} ${curCar.year}`, reason: $("repWhy").value, at: serverTimestamp() });
+      store.set(key, "1"); show("repBox", false); say("carMsg", "وصل البلاغ، بنراجعه. شكراً لك 🙏", true);
+    } catch (e) { say("carMsg", "ما انرسل البلاغ، جرّب مرة ثانية."); }
+    $("repSend").disabled = false;
+  };
+
+  // ===== إضافة سيارة =====
+  let pics = [], rcpt = null;
+  function renderPics() {
+    $("picThumbs").replaceChildren(...pics.map((p, i) => { const d = document.createElement("div"); const im = document.createElement("img"); im.src = p.thumb; const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.onclick = () => { pics.splice(i, 1); renderPics(); }; d.append(im, x); return d; }));
+  }
+  $("nPics").onchange = async e => {
+    const files = [...e.target.files].slice(0, 6 - pics.length);
+    for (const f of files) { try { pics.push({ full: await toJpeg(f, 1100, 0.62), thumb: await toJpeg(f, 420, 0.55) }); } catch (x) {} }
+    e.target.value = ""; renderPics();
+    if (pics.length >= 6) say("newMsg", "وصلت الحد: 6 صور.", true);
+  };
+  $("nRcpt").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { rcpt = await toJpeg(f, 1000, 0.6); const im = document.createElement("img"); im.src = rcpt; $("rcptThumb").replaceChildren(im); } catch (x) { rcpt = null; } };
+  $("nAsk").onchange = () => { $("nPrice").disabled = $("nAsk").checked; if ($("nAsk").checked) $("nPrice").value = ""; };
+  $("copyBank").onclick = async () => { try { await navigator.clipboard.writeText(cfg.bank || ""); $("copyBank").textContent = "تم النسخ ✓"; } catch (e) { $("copyBank").textContent = "انسخها يدوياً"; } setTimeout(() => $("copyBank").textContent = "نسخ بيانات التحويل", 2500); };
+  try { const last = JSON.parse(store.get("hr_seller") || "{}"); if (last.phone) $("nPhone").value = last.phone; if (last.name) $("nName").value = last.name; } catch (e) {}
+
+  $("newForm").onsubmit = async e => {
+    e.preventDefault();
+    const phone = normPhone($("nPhone").value), model = $("nModel").value.trim(), ask = $("nAsk").checked, price = ask ? 0 : Number(digits($("nPrice").value));
+    if (!model) return say("newMsg", "اكتب موديل السيارة.");
+    if (!ask && (!price || price < 1000)) return say("newMsg", "اكتب السعر، أو اختر «على السوم».");
+    if (!pics.length) return say("newMsg", "أضف صورة وحدة على الأقل للسيارة.");
+    if (!phone) return say("newMsg", "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام.");
+    if (!rcpt) return say("newMsg", "ارفع صورة إيصال التحويل.");
+    if (!$("nAgree").checked) return say("newMsg", "لازم توافق على الشروط وسياسة الخصوصية.");
+    $("sendBtn").disabled = true; $("sendBtn").textContent = "جاري الإرسال…";
+    try {
+      if ((await getDoc(doc(db, BANS, phone))).exists()) { say("newMsg", "هذا الرقم موقوف من النشر. تواصل مع الإدارة."); return; }
+      const id = doc(collection(db, CARS)).id;
+      const b = writeBatch(db);
+      b.set(doc(db, CARS, id), {
+        status: "pending", brand: $("nBrand").value, model, year: Number($("nYear").value), km: Number(digits($("nKm").value)) || 0,
+        gear: $("nGear").value, city: $("nCity").value, price, desc: $("nDesc").value.trim().slice(0, 800),
+        name: $("nName").value.trim().slice(0, 25), phone, thumb: pics[0].thumb, nPics: pics.length, createdAt: serverTimestamp(), fee: cfg.fee, agreed: true
+      });
+      pics.forEach((p, i) => b.set(doc(db, CARS, id, PICS, "p" + i), { data: p.full }));
+      b.set(doc(db, RCPT, id), { data: rcpt, phone, at: serverTimestamp() });
+      await b.commit();
+      const my = myCars(); my.unshift(id); store.set("hr_my", JSON.stringify(my.slice(0, 50)));
+      store.set("hr_seller", JSON.stringify({ phone, name: $("nName").value.trim() }));
+      pics = []; rcpt = null; renderPics(); $("rcptThumb").replaceChildren(); $("newForm").reset(); $("nPrice").disabled = false;
+      show("newForm", false); show("sentBox", true); window.scrollTo(0, 0);
+    } catch (err) {
+      say("newMsg", err.code === "permission-denied" ? "ما انرسل: الرقم موقوف أو فيه خطأ في البيانات." : "ما انرسل. تأكد من الإنترنت، وإذا الصور كثيرة قلّلها وجرّب.");
+    } finally { $("sendBtn").disabled = false; $("sendBtn").textContent = "إرسال الإعلان"; }
+  };
+
+  // ===== إعلاناتي =====
+  async function loadMine() {
+    const ids = myCars();
+    show("mineEmpty", ids.length === 0);
+    const rows = [];
+    for (const id of ids) {
+      try { const s = await getDoc(doc(db, CARS, id)); if (!s.exists()) continue; const c = { id, ...s.data() };
+        const st = { pending: "⏳ بانتظار الموافقة", active: "✅ منشور", sold: "تم البيع", rejected: "❌ مرفوض" }[c.status] || c.status;
+        const a = card(c); const t = document.createElement("div"); t.style.cssText = "padding:0 14px 12px;font-weight:700"; t.textContent = st;
+        if (c.status === "rejected" && c.note) { const n = document.createElement("div"); n.style.cssText = "color:var(--red);font-weight:500"; n.textContent = c.note; t.append(n); }
+        const del = document.createElement("button"); del.type = "button"; del.className = "red sm"; del.textContent = "حذف الإعلان"; del.style.marginTop = "8px";
+        del.onclick = async ev => {
+          ev.preventDefault(); ev.stopPropagation();
+          if (del.dataset.arm !== "1") { del.dataset.arm = "1"; del.textContent = "متأكد؟ ينحذف نهائياً"; setTimeout(() => { del.dataset.arm = ""; del.textContent = "حذف الإعلان"; }, 3000); return; }
+          del.disabled = true;
+          try { const b = writeBatch(db); for (let i = 0; i < (c.nPics || 6); i++) b.delete(doc(db, CARS, id, PICS, "p" + i)); b.delete(doc(db, RCPT, id)); b.delete(doc(db, CARS, id)); await b.commit();
+            store.set("hr_my", JSON.stringify(myCars().filter(x => x !== id))); listLoaded = false; loadMine(); }
+          catch (e) { del.disabled = false; del.textContent = "ما انحذف، جرّب"; }
+        };
+        t.append(document.createElement("br"), del);
+        a.append(t); rows.push(a);
+      } catch (e) {}
+    }
+    const g = document.createElement("div"); g.className = "grid"; g.append(...rows); $("mineList").replaceChildren(g);
+    show("mineEmpty", rows.length === 0);
+  }
+
+  // ===== لوحة المدير =====
+  async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("hr-salt|" + firebaseConfig.projectId + "|" + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+  let pinCfg = null, aReady = false, unsubs = [];
+  async function loadPin() { try { const s = await getDoc(doc(db, SET, "admin")); pinCfg = s.exists() ? s.data() : null; } catch (e) { pinCfg = null; } return pinCfg; }
+  const curVer = () => String(pinCfg?.ver || "0");
+  async function pinOk(p) { const c = await loadPin(); return c && c.hash ? (await sha(p)) === c.hash : p === ADMIN_PIN; }
+  async function adminInit() {
+    await loadPin();
+    const logged = store.get("hr_admin") === curVer();
+    show("pinForm", !logged); show("panel", logged);
+    if (!aReady) {
+      aReady = true;
+      $("pinForm").onsubmit = async e => { e.preventDefault(); if (await pinOk(digits($("pin").value))) { store.set("hr_admin", curVer()); $("pin").value = ""; adminInit(); } else say("pinMsg", "الرقم السري غلط."); };
+      $("logout").onclick = () => { store.del("hr_admin"); unsubs.forEach(u => u()); unsubs = []; adminInit(); };
+      document.querySelectorAll(".tabs button[data-t]").forEach(b => b.onclick = () => {
+        document.querySelectorAll(".tabs button[data-t]").forEach(x => x.classList.toggle("on", x === b));
+        ["pend", "live", "reps", "bans", "set"].forEach(t => show("t-" + t, t === b.dataset.t));
+      });
+      $("setForm").onsubmit = async e => { e.preventDefault();
+        try { await setDoc(doc(db, SET, "public"), { fee: Number(digits($("sFee").value)) || 29, bank: $("sBank").value.trim().slice(0, 500), days: Number(digits($("sDays").value)) || 30 }); say("setMsg", "انحفظ ✓", true); }
+        catch (x) { say("setMsg", "ما انحفظ."); } };
+      $("pinChange").onsubmit = async e => { e.preventDefault();
+        const o = digits($("pinOld").value), n = digits($("pinNew").value), n2 = digits($("pinNew2").value);
+        if (n.length < 4) return say("pinChMsg", "الرقم الجديد 4 أرقام أو أكثر.");
+        if (n !== n2) return say("pinChMsg", "الرقم الجديد مو متطابق.");
+        if (!(await pinOk(o))) return say("pinChMsg", "الرقم الحالي غلط.");
+        const ver = Date.now().toString(36);
+        try { await setDoc(doc(db, SET, "admin"), { hash: await sha(n), ver }); pinCfg = { hash: "x", ver }; store.set("hr_admin", ver); $("pinChange").reset(); say("pinChMsg", "تغيّر الرقم ✓", true); }
+        catch (x) { say("pinChMsg", "ما انحفظ."); } };
+    }
+    if (logged && !unsubs.length) startAdmin();
+  }
+  function startAdmin() {
+    unsubs.push(onSnapshot(query(collection(db, CARS), where("status", "==", "pending")), s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(a.createdAt) - tsMs(b.createdAt));
+      $("pendN").textContent = list.length ? `(${list.length})` : "";
+      show("pendEmpty", list.length === 0);
+      $("pendList").replaceChildren(...list.map(c => pendItem(c)));
+    }, () => say("admMsg", "تعذر تحميل الطلبات. تأكد من قواعد Firebase.")));
+    unsubs.push(onSnapshot(query(collection(db, CARS), orderBy("approvedAt", "desc"), limit(100)), s => {
+      $("liveList").replaceChildren(...s.docs.map(d => liveItem({ id: d.id, ...d.data() })));
+    }, () => {}));
+    unsubs.push(onSnapshot(collection(db, REPS), s => {
+      const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(b.at) - tsMs(a.at));
+      $("repN").textContent = list.length ? `(${list.length})` : "";
+      show("repEmpty", list.length === 0);
+      $("repList").replaceChildren(...list.map(r => { const row = document.createElement("div"); row.className = "item"; row.style.gridTemplateColumns = "1fr";
+        const t = document.createElement("div"); const b = document.createElement("b"); b.textContent = "🚩 " + r.reason; const m = document.createElement("div"); m.style.cssText = "color:var(--mut);font-size:14px"; m.textContent = `${r.title || r.carId} · ${ago(tsMs(r.at))}`; t.append(b, m);
+        const acts = document.createElement("div"); acts.className = "acts";
+        const open = document.createElement("a"); open.className = "btn sm ghost"; open.href = "#car-" + r.carId; open.textContent = "فتح الإعلان";
+        acts.append(open, act("تجاهل البلاغ", "ghost", async () => { await deleteDoc(doc(db, REPS, r.id)); }));
+        t.append(acts); row.append(t); return row; }));
+    }, () => {}));
+    unsubs.push(onSnapshot(collection(db, BANS), s => {
+      show("banEmpty", s.empty);
+      $("banList").replaceChildren(...s.docs.map(d => { const r = document.createElement("div"); r.className = "item"; r.style.gridTemplateColumns = "1fr auto";
+        const t = document.createElement("div"); t.textContent = d.id + (d.data().name ? " – " + d.data().name : ""); t.style.direction = "ltr"; t.style.textAlign = "right";
+        r.append(t, act("فك الحظر", "", async () => { await deleteDoc(doc(db, BANS, d.id)); say("admMsg", "انفك الحظر ✓", true); })); return r; }));
+    }, () => {}));
+  }
+  function act(label, cls, fn, confirm) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "sm " + cls; b.textContent = label;
+    b.onclick = async () => {
+      if (confirm && b.dataset.arm !== "1") { b.dataset.arm = "1"; b.textContent = "متأكد؟"; setTimeout(() => { b.dataset.arm = ""; b.textContent = label; }, 3000); return; }
+      b.disabled = true; try { await fn(); } catch (e) { say("admMsg", "صار خطأ، جرّب مرة ثانية."); } b.disabled = false;
+    };
+    return b;
+  }
+  function head(c) {
+    const d = document.createElement("div");
+    const t = document.createElement("b"); t.textContent = `${c.brand} ${c.model} ${c.year} – ${c.price ? fmtN(c.price) + " ريال" : "على السوم"}`;
+    const m = document.createElement("div"); m.style.cssText = "color:var(--mut);font-size:14px"; m.textContent = `${c.name || "بدون اسم"} · ${c.phone} · ${c.city} · ${ago(tsMs(c.createdAt))}`;
+    d.append(t, m); return d;
+  }
+  function pendItem(c) {
+    const r = document.createElement("div"); r.className = "item";
+    const im = document.createElement("img"); im.src = c.thumb || ""; im.alt = ""; im.onclick = () => { location.hash = "car-" + c.id; };
+    const body = head(c);
+    const rc = document.createElement("div"); rc.style.marginTop = "8px";
+    const rb = act("📄 عرض الإيصال", "ghost", async () => {
+      const s = await getDoc(doc(db, RCPT, c.id));
+      if (s.exists()) { const i = document.createElement("img"); i.className = "rcpt"; i.src = s.data().data; i.onclick = () => { $("bigImg").src = i.src; show("big", true); }; rc.replaceChildren(i); }
+      else rc.textContent = "ما فيه إيصال.";
+    });
+    const days = cfg.days || 30;
+    const acts = document.createElement("div"); acts.className = "acts";
+    acts.append(rb,
+      act("✅ موافقة ونشر", "green", async () => { await updateDoc(doc(db, CARS, c.id), { status: "active", approvedAt: serverTimestamp(), expiresAt: Timestamp.fromMillis(Date.now() + days * 86400000) }); deleteDoc(doc(db, RCPT, c.id)).catch(() => {}); listLoaded = false; say("admMsg", "انشر الإعلان ✓", true); }),
+      act("❌ رفض", "red", async () => { await updateDoc(doc(db, CARS, c.id), { status: "rejected", note: "ما وصلنا التحويل أو البيانات ناقصة. تواصل مع الإدارة." }); say("admMsg", "انرفض الإعلان", true); }, true),
+      act("🚫 حظر الرقم", "ghost", async () => { await setDoc(doc(db, BANS, c.phone), { name: c.name || "", at: serverTimestamp() }); await updateDoc(doc(db, CARS, c.id), { status: "rejected", note: "الرقم موقوف." }); say("admMsg", "انحظر الرقم", true); }, true));
+    body.append(acts, rc); r.append(im, body); return r;
+  }
+  function liveItem(c) {
+    const r = document.createElement("div"); r.className = "item";
+    const im = document.createElement("img"); im.src = c.thumb || ""; im.alt = ""; im.onclick = () => { location.hash = "car-" + c.id; };
+    const body = head(c);
+    const st = document.createElement("div"); st.style.cssText = "font-size:14px;margin-top:4px";
+    const exp = tsMs(c.expiresAt), expired = exp && exp < Date.now();
+    st.textContent = c.status === "sold" ? "تم البيع" : expired ? "منتهي" : `منشور${c.featured ? " · ⭐ مميز" : ""}${exp ? " · ينتهي " + new Date(exp).toLocaleDateString("ar-u-nu-latn") : ""}`;
+    const acts = document.createElement("div"); acts.className = "acts";
+    if (c.status === "active") {
+      acts.append(act(c.featured ? "إلغاء التمييز" : "⭐ تمييز", "ghost", async () => { await updateDoc(doc(db, CARS, c.id), { featured: !c.featured }); listLoaded = false; }));
+      acts.append(act("تم البيع", "ghost", async () => { await updateDoc(doc(db, CARS, c.id), { status: "sold", soldAt: serverTimestamp() }); listLoaded = false; }));
+      acts.append(act("تمديد " + (cfg.days || 30) + " يوم", "ghost", async () => { await updateDoc(doc(db, CARS, c.id), { expiresAt: Timestamp.fromMillis(Math.max(Date.now(), exp || 0) + (cfg.days || 30) * 86400000) }); say("admMsg", "تمدد الإعلان ✓", true); }));
+    }
+    acts.append(act("حذف", "red", async () => {
+      const b = writeBatch(db); for (let i = 0; i < (c.nPics || 6); i++) b.delete(doc(db, CARS, c.id, PICS, "p" + i)); b.delete(doc(db, RCPT, c.id)); b.delete(doc(db, CARS, c.id)); await b.commit(); listLoaded = false; say("admMsg", "انحذف ✓", true);
+    }, true));
+    body.append(st, acts); r.append(im, body); return r;
+  }
+
+  route();
+}
+</script>
+</body>
+</html>
