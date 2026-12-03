@@ -100,6 +100,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
 #big img{max-width:94vw;max-height:88vh;border-radius:12px}
 .legal h3{margin:18px 0 6px;font-size:18px}.legal p,.legal li{line-height:1.8;color:#333}.legal ul{padding-inline-start:20px;margin:4px 0}
 .rep{margin-top:14px;text-align:center}.rep select{margin:8px 0}
+.feeTxt:empty::before,.daysTxt:empty::before{content:"··";opacity:.5}
 .foot{text-align:center;color:var(--mut);font-size:13px;padding:24px 10px 40px}
 .setup{background:#fff4cc;color:#4a3a00;padding:14px;border-radius:12px;margin:16px}
 </style>
@@ -116,7 +117,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
       <a class="btn sm ghost" style="color:#fff;border-color:#ffffff40" href="#mine">إعلاناتي</a>
     </div>
     <div class="cta">
-      <a class="btn sand" href="#new">+ أعلن عن سيارتك – <span class="feeTxt">29</span> ريال</a>
+      <a class="btn sand" href="#new">+ أعلن عن سيارتك – <span class="feeTxt"></span> ريال</a>
     </div>
   </div>
 </header>
@@ -203,7 +204,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
 
     <div class="pay">
       <div>رسوم الإعلان</div>
-      <div class="amt"><span class="feeTxt">29</span> ريال</div>
+      <div class="amt"><span class="feeTxt"></span> ريال</div>
       <div style="margin-top:6px">حوّل المبلغ على:</div>
       <pre id="bankTxt">—</pre>
       <button type="button" class="sand sm" id="copyBank" style="margin-top:8px">نسخ بيانات التحويل</button>
@@ -295,7 +296,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
     <p>حراج سيارات شرورة منصة إعلانات مبوّبة لعرض السيارات المستعملة. الموقع <b>وسيط إعلاني فقط</b>: ما يبيع ولا يشتري ولا يستلم قيمة أي سيارة، والتفاوض والبيع والتسليم ونقل الملكية تتم بين البائع والمشتري مباشرة وعلى مسؤوليتهم.</p>
     <h3>2. رسوم الإعلان</h3>
     <ul>
-      <li>رسوم نشر الإعلان <b><span class="feeTxt">29</span> ريال</b> عن الإعلان الواحد، لمدة <span class="daysTxt">30</span> يوم من تاريخ النشر.</li>
+      <li>رسوم نشر الإعلان <b><span class="feeTxt"></span> ريال</b> عن الإعلان الواحد، لمدة <span class="daysTxt"></span> يوم من تاريخ النشر.</li>
       <li>ينشر الإعلان بعد التأكد من وصول التحويل ومراجعة المحتوى.</li>
       <li>إذا رُفض الإعلان لسبب من الإدارة مع وصول التحويل، تُرجع الرسوم أو يُعدّل الإعلان ويُنشر.</li>
       <li>الرسوم ما تُسترد بعد نشر الإعلان، ولا إذا حُذف بسبب مخالفة الشروط.</li>
@@ -383,15 +384,19 @@ function start() {
   const db = getFirestore(initializeApp(firebaseConfig));
   const CARS = "hr_cars", PICS = "pics", RCPT = "hr_receipts", BANS = "hr_bans", SET = "hr_settings", REPS = "hr_reports", SREQ = "hr_soldreq";
   let cfg = { fee: 29, bank: "", days: 30 };
+  const paintCfg = () => {
+    document.querySelectorAll(".feeTxt").forEach(e => e.textContent = cfg.fee);
+    document.querySelectorAll(".daysTxt").forEach(e => e.textContent = cfg.days);
+    $("bankTxt").textContent = cfg.bank || "بيانات التحويل بتنضاف قريب";
+  };
+  try { const c = JSON.parse(store.get("hr_cfg") || "null"); if (c) { cfg = { ...cfg, ...c }; paintCfg(); } } catch (e) {}
 
   // إعدادات عامة: الرسوم وبيانات التحويل
   onSnapshot(doc(db, SET, "public"), s => {
     if (s.exists()) cfg = { ...cfg, ...s.data() };
-    document.querySelectorAll(".feeTxt").forEach(e => e.textContent = cfg.fee);
-    document.querySelectorAll(".daysTxt").forEach(e => e.textContent = cfg.days);
-    $("bankTxt").textContent = cfg.bank || "بيانات التحويل بتنضاف قريب";
+    paintCfg(); store.set("hr_cfg", JSON.stringify({ fee: cfg.fee, bank: cfg.bank, days: cfg.days }));
     if ($("sFee")) { $("sFee").value = cfg.fee; $("sBank").value = cfg.bank || ""; $("sDays").value = cfg.days; }
-  }, () => {});
+  }, () => paintCfg());
 
   // تعبئة القوائم
   const opt = (sel, list) => sel.append(...list.map(v => { const o = document.createElement("option"); o.textContent = v; o.value = v; return o; }));
