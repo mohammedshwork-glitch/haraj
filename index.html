@@ -95,6 +95,11 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
 .pay{background:var(--asph);color:#fff;border-radius:16px;padding:16px;margin-top:18px}
 .pay .amt{font-size:34px;font-weight:900;color:var(--sand);line-height:1.1}
 .pay pre{font:inherit;white-space:pre-wrap;margin:8px 0 0;background:#ffffff14;border-radius:10px;padding:10px;user-select:all}
+.ptabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ptabs button{min-height:46px;background:#ffffff14;color:#fff;border:2px solid #ffffff30;font-size:15px}
+.ptabs button.on{background:#fff;color:var(--asph);border-color:#fff}
+.apay{width:100%;background:#000;color:#fff;border:2px solid #fff;border-radius:14px;min-height:56px;font-size:21px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px}
+.apay .lg{font-family:-apple-system,system-ui,sans-serif;font-size:24px;margin-top:-4px}
 .chk{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:700}
 .chk input{width:22px;min-height:22px;height:22px}
 /* لوحة المدير */
@@ -209,12 +214,23 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
     <div class="pay">
       <div>رسوم الإعلان</div>
       <div class="amt"><span class="feeTxt"></span> ريال</div>
-      <div style="margin-top:6px">حوّل المبلغ على:</div>
-      <pre id="bankTxt">—</pre>
-      <button type="button" class="sand sm" id="copyBank" style="margin-top:8px">نسخ بيانات التحويل</button>
-      <label for="nRcpt" style="color:#fff">صورة إيصال التحويل</label>
+      <div class="ptabs" id="ptabs">
+        <button type="button" data-m="pay" class="on">  Pay / مدى</button>
+        <button type="button" data-m="bank">🏦 تحويل بنكي</button>
+      </div>
+      <div id="pmPay">
+        <a class="apay" id="payLink" target="_blank" rel="noopener"><span class="lg"></span><span>Pay</span><span style="font-size:15px;font-weight:500;margin-right:8px">· مدى · بطاقة</span></a>
+        <div style="font-size:14px;color:#c9cdd4;margin-top:8px">يفتح لك صفحة الدفع، اضغط «اشترِ الآن» وادفع. بعدها <b style="color:#fff">ارجع هنا وارفع صورة الطلب</b>.</div>
+      </div>
+      <div id="pmBank" class="hide">
+        <div style="margin-top:10px">حوّل المبلغ على:</div>
+        <pre id="bankTxt">—</pre>
+        <button type="button" class="sand sm" id="copyBank" style="margin-top:8px">نسخ بيانات التحويل</button>
+      </div>
+      <label for="nRcpt" style="color:#fff" id="rcptLbl">صورة تأكيد الطلب</label>
       <input type="file" id="nRcpt" accept="image/*" required style="background:#fff">
       <div class="thumbs" id="rcptThumb"></div>
+      <input id="nOrder" inputmode="numeric" maxlength="15" placeholder="رقم الطلب (اختياري)" style="margin-top:8px">
     </div>
 
     <label class="chk" style="margin-top:14px;font-weight:500"><input type="checkbox" id="nAgree" required> أوافق على <a href="#terms" target="_blank">شروط الاستخدام وسياسة الخصوصية</a>، وأقرّ إن البيانات صحيحة وإني مالك المعروض أو مفوّض ببيعه.</label>
@@ -272,6 +288,8 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
       <form class="form" id="setForm" style="max-width:none">
         <h3 style="margin:0">رسوم الإعلان وبيانات التحويل</h3>
         <div id="sFees" class="two"></div>
+        <label>روابط الدفع من سلة (أبل باي / مدى) – اتركه فاضي لإخفاء الزر</label>
+        <div id="sLinks"></div>
         <label for="sBank">بيانات التحويل (تطلع للمعلن)</label>
         <textarea id="sBank" placeholder="بنك الراجحي&#10;الاسم: …&#10;الآيبان: SA…&#10;أو STC Pay: 05…"></textarea>
         <label for="sDays">مدة الإعلان (أيام)</label><input id="sDays" inputmode="numeric">
@@ -401,6 +419,8 @@ const CATS = {
     { k: "cond", l: "الحالة", o: COND }] }
 };
 const DEF_FEES = { cars: 39, realestate: 39, livestock: 39, furniture: 19, devices: 19, misc: 19 };
+const TEST_LINK = "https://salla.sa/sahlhaksa/نحول-صورتك-إلى-صوره-احترافيه/p1546087241";
+const DEF_LINKS = { cars: "", realestate: "", livestock: "", furniture: TEST_LINK, devices: TEST_LINK, misc: TEST_LINK };
 const catOf = c => CATS[c.cat] ? c.cat : "cars";
 const fv = (c, k) => (c.f && c.f[k] != null && c.f[k] !== "") ? c.f[k] : c[k];
 function titleOf(c) {
@@ -442,16 +462,31 @@ function start() {
   const CARS = "hr_cars", PICS = "pics", RCPT = "hr_receipts", BANS = "hr_bans", SET = "hr_settings", REPS = "hr_reports", SREQ = "hr_soldreq";
   let cfg = { fee: 39, fees: { ...DEF_FEES }, bank: "", days: 30 };
   const feeOf = cat => Number((cfg.fees || {})[cat]) || DEF_FEES[cat];
+  const linkOf = cat => { const l = (cfg.links || {})[cat]; return l === undefined ? DEF_LINKS[cat] : l; };
+  let payMode = "pay";
+  function paintPay() {
+    const link = curCat ? linkOf(curCat) : "";
+    show("ptabs", !!link);
+    if (!link) payMode = "bank";
+    document.querySelectorAll("#ptabs button").forEach(b => b.classList.toggle("on", b.dataset.m === payMode));
+    show("pmPay", payMode === "pay" && !!link); show("pmBank", payMode === "bank");
+    if (link) $("payLink").href = link;
+    $("rcptLbl").textContent = payMode === "pay" ? "صورة تأكيد الطلب" : "صورة إيصال التحويل";
+    $("nOrder").placeholder = payMode === "pay" ? "رقم الطلب من سلة (اختياري)" : "رقم العملية (اختياري)";
+  }
   let curCat = "";
   const paintCfg = () => {
     document.querySelectorAll(".feeMin").forEach(e => e.textContent = Math.min(...Object.keys(CATS).map(feeOf)));
     document.querySelectorAll(".feeTxt").forEach(e => e.textContent = curCat ? feeOf(curCat) : "");
     $("feeList").textContent = Object.keys(CATS).map(k => `${CATS[k].n} ${feeOf(k)} ريال`).join("، ");
     document.querySelectorAll("#catPick small").forEach(e => e.textContent = feeOf(e.dataset.c) + " ريال");
+    paintPay();
     document.querySelectorAll(".daysTxt").forEach(e => e.textContent = cfg.days);
     $("bankTxt").textContent = cfg.bank || "بيانات التحويل بتنضاف قريب";
   };
   $("sFees").replaceChildren(...Object.keys(CATS).map(k => { const d = document.createElement("div"); const l = document.createElement("label"); l.textContent = `${CATS[k].i} ${CATS[k].n} (ريال)`; l.htmlFor = "sFee_" + k; const i = document.createElement("input"); i.id = "sFee_" + k; i.inputMode = "numeric"; d.append(l, i); return d; }));
+  $("sLinks").replaceChildren(...Object.keys(CATS).map(k => { const i = document.createElement("input"); i.id = "sLink_" + k; i.dir = "ltr"; i.placeholder = `${CATS[k].i} ${CATS[k].n}: https://salla.sa/…`; i.style.marginTop = "6px"; return i; }));
+  document.querySelectorAll("#ptabs button").forEach(b => b.onclick = () => { payMode = b.dataset.m; paintPay(); });
   // اختيار القسم في نموذج الإعلان
   $("catPick").replaceChildren(...Object.keys(CATS).map(k => { const b = document.createElement("button"); b.type = "button"; b.dataset.c = k; const i = document.createElement("b"); i.textContent = CATS[k].i; const t = document.createElement("span"); t.textContent = CATS[k].n; const f = document.createElement("small"); f.dataset.c = k; b.append(i, t, f); b.onclick = () => pickCat(k); return b; }));
   try { const c = JSON.parse(store.get("hr_cfg") || "null"); if (c) { cfg = { ...cfg, ...c, fees: { ...DEF_FEES, ...(c.fees || {}) } }; } } catch (e) {}
@@ -460,8 +495,8 @@ function start() {
   // إعدادات عامة: الرسوم وبيانات التحويل
   onSnapshot(doc(db, SET, "public"), s => {
     if (s.exists()) { const d = s.data(); cfg = { ...cfg, ...d, fees: { ...DEF_FEES, ...(d.fees || {}) } }; }
-    paintCfg(); store.set("hr_cfg", JSON.stringify({ fees: cfg.fees, bank: cfg.bank, days: cfg.days }));
-    Object.keys(CATS).forEach(k => { const el = $("sFee_" + k); if (el) el.value = feeOf(k); });
+    paintCfg(); store.set("hr_cfg", JSON.stringify({ fees: cfg.fees, links: cfg.links, bank: cfg.bank, days: cfg.days }));
+    Object.keys(CATS).forEach(k => { const el = $("sFee_" + k); if (el) el.value = feeOf(k); const ln = $("sLink_" + k); if (ln) ln.value = linkOf(k); });
     $("sBank").value = cfg.bank || ""; $("sDays").value = cfg.days;
   }, () => paintCfg());
 
@@ -631,6 +666,7 @@ function start() {
     });
     $("dyn").replaceChildren(...rows);
     $("picLbl").textContent = `الصور (من ${C.min} إلى 6)`;
+    payMode = "pay";
     show("formRest", true); paintCfg(); renderPics();
   }
   function readFields() {
@@ -674,7 +710,7 @@ function start() {
     if (!ask && !price) return say("newMsg", "اكتب السعر، أو اختر «على السوم».");
     if (pics.length < mn) return say("newMsg", `لازم ${mn} صور على الأقل (أضفت ${pics.length}).`);
     if (!phone) return say("newMsg", "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام.");
-    if (!rcpt) return say("newMsg", "ارفع صورة إيصال التحويل.");
+    if (!rcpt) return say("newMsg", payMode === "pay" ? "ارفع صورة تأكيد الطلب بعد الدفع." : "ارفع صورة إيصال التحويل.");
     if (!$("nAgree").checked) return say("newMsg", "لازم توافق على الشروط وسياسة الخصوصية.");
     $("sendBtn").disabled = true; $("sendBtn").textContent = "جاري الإرسال…";
     try {
@@ -684,14 +720,14 @@ function start() {
       b.set(doc(db, CARS, id), {
         status: "pending", cat: curCat, f: rf.f, title: titleOf({ cat: curCat, f: rf.f }).slice(0, 80), ...(curCat === "cars" ? { brand: rf.f.brand, model: rf.f.model, year: rf.f.year, km: rf.f.km || 0, gear: rf.f.gear || "" } : {}),
         city: $("nCity").value, price, desc: $("nDesc").value.trim().slice(0, 800),
-        name: $("nName").value.trim().slice(0, 25), phone, thumb: pics[0].thumb, nPics: pics.length, createdAt: serverTimestamp(), fee: feeOf(curCat), agreed: true
+        name: $("nName").value.trim().slice(0, 25), phone, thumb: pics[0].thumb, nPics: pics.length, createdAt: serverTimestamp(), fee: feeOf(curCat), pay: payMode, order: digits($("nOrder").value).slice(0, 15), agreed: true
       });
       pics.forEach((p, i) => b.set(doc(db, CARS, id, PICS, "p" + i), { data: p.full }));
       b.set(doc(db, RCPT, id), { data: rcpt, phone, at: serverTimestamp() });
       await b.commit();
       const my = myCars(); my.unshift(id); store.set("hr_my", JSON.stringify(my.slice(0, 50)));
       store.set("hr_seller", JSON.stringify({ phone, name: $("nName").value.trim() }));
-      pics = []; rcpt = null; renderPics(); $("rcptThumb").replaceChildren(); $("newForm").reset(); $("nPrice").disabled = false; curCat = ""; $("dyn").replaceChildren(); show("formRest", false); document.querySelectorAll("#catPick button").forEach(b => b.classList.remove("on"));
+      pics = []; rcpt = null; renderPics(); $("rcptThumb").replaceChildren(); $("newForm").reset(); $("nPrice").disabled = false; curCat = ""; payMode = "pay"; $("dyn").replaceChildren(); show("formRest", false); document.querySelectorAll("#catPick button").forEach(b => b.classList.remove("on"));
       show("newForm", false); show("sentBox", true); window.scrollTo(0, 0);
     } catch (err) {
       say("newMsg", err.code === "permission-denied" ? "ما انرسل: الرقم موقوف أو فيه خطأ في البيانات." : "ما انرسل. تأكد من الإنترنت، وإذا الصور كثيرة قلّلها وجرّب.");
@@ -758,7 +794,7 @@ function start() {
         ["pend", "live", "sreq", "reps", "bans", "set"].forEach(t => show("t-" + t, t === b.dataset.t));
       });
       $("setForm").onsubmit = async e => { e.preventDefault();
-        try { await setDoc(doc(db, SET, "public"), { fees: Object.fromEntries(Object.keys(CATS).map(k => [k, Number(digits($("sFee_" + k).value)) || DEF_FEES[k]])), bank: $("sBank").value.trim().slice(0, 500), days: Number(digits($("sDays").value)) || 30 }); say("setMsg", "انحفظ ✓", true); }
+        try { await setDoc(doc(db, SET, "public"), { fees: Object.fromEntries(Object.keys(CATS).map(k => [k, Number(digits($("sFee_" + k).value)) || DEF_FEES[k]])), links: Object.fromEntries(Object.keys(CATS).map(k => [k, ($("sLink_" + k).value.trim().startsWith("https://") ? $("sLink_" + k).value.trim().slice(0, 300) : "")])), bank: $("sBank").value.trim().slice(0, 500), days: Number(digits($("sDays").value)) || 30 }); say("setMsg", "انحفظ ✓", true); }
         catch (x) { say("setMsg", "ما انحفظ."); } };
       $("pinChange").onsubmit = async e => { e.preventDefault();
         const o = digits($("pinOld").value), n = digits($("pinNew").value), n2 = digits($("pinNew2").value);
@@ -826,7 +862,7 @@ function start() {
   function head(c) {
     const d = document.createElement("div");
     const t = document.createElement("b"); t.textContent = `${CATS[catOf(c)].i} ${titleOf(c)} – ${c.price ? fmtN(c.price) + " ريال" : "على السوم"}`;
-    const m = document.createElement("div"); m.style.cssText = "color:var(--mut);font-size:14px"; m.textContent = `${c.name || "بدون اسم"} · ${c.phone} · ${c.city} · ${ago(tsMs(c.createdAt))}${c.fee ? " · رسوم " + c.fee : ""}${c.f && c.f.lic ? " · رخصة فال: " + c.f.lic : ""}`;
+    const m = document.createElement("div"); m.style.cssText = "color:var(--mut);font-size:14px"; m.textContent = `${c.name || "بدون اسم"} · ${c.phone} · ${c.city} · ${ago(tsMs(c.createdAt))}${c.fee ? " · رسوم " + c.fee : ""}${c.pay ? (c.pay === "pay" ? " ·  Pay/سلة" : " · 🏦 تحويل") : ""}${c.order ? " · طلب #" + c.order : ""}${c.f && c.f.lic ? " · رخصة فال: " + c.f.lic : ""}`;
     d.append(t, m); return d;
   }
   function pendItem(c) {
