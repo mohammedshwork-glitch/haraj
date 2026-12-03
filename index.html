@@ -137,6 +137,7 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
     </div>
     <div class="cta">
       <a class="btn sand" href="#new">+ أعلن الآن – من <span class="feeMin"></span> ريال</a>
+      <span id="liveBadge" class="hide" style="align-self:center;display:inline-flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff26;border-radius:99px;padding:6px 14px 8px;font-size:14px;font-weight:700"><i style="width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 4px #2ecc7133"></i><span id="liveBadgeN"></span> يتصفحون الآن</span>
     </div>
   </div>
 </header>
@@ -274,6 +275,10 @@ label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
     <div id="pinMsg"></div>
   </form>
   <div id="panel" class="hide">
+    <div id="live" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px">
+      <div class="form" style="max-width:none;padding:14px;text-align:center"><div style="color:var(--mut);font-size:14px">🟢 المتواجدين الآن</div><div id="liveNow" style="font-size:34px;font-weight:900">…</div></div>
+      <div class="form" style="max-width:none;padding:14px;text-align:center"><div style="color:var(--mut);font-size:14px">👥 زوار اليوم</div><div id="liveToday" style="font-size:34px;font-weight:900">…</div></div>
+    </div>
     <div class="tabs">
       <button type="button" data-t="pend" class="on">بانتظار الموافقة <span id="pendN"></span></button>
       <button type="button" data-t="live">الإعلانات</button>
@@ -384,7 +389,7 @@ const PAGE = 24;            // كم إعلان ينعرض في كل دفعة
 /* =================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, writeBatch, serverTimestamp, Timestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle("hide", !on);
@@ -861,6 +866,7 @@ function start() {
     if (logged && !unsubs.length) startAdmin();
   }
   function startAdmin() {
+    setTimeout(() => window.__liveCount && window.__liveCount(), 500);
     unsubs.push(onSnapshot(query(collection(db, CARS), where("status", "==", "pending")), s => {
       const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tsMs(a.createdAt) - tsMs(b.createdAt));
       $("pendN").textContent = list.length ? `(${list.length})` : "";
@@ -956,6 +962,28 @@ function start() {
     body.append(st, acts); r.append(im, body); return r;
   }
 
+  // ===== عدّاد المتواجدين: كل زائر يحدّث وقته كل دقيقة =====
+  let devId = store.get("hr_dev"); if (!devId) { devId = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); store.set("hr_dev", devId); }
+  const beat = () => { if (document.visibilityState !== "visible") return; setDoc(doc(db, "hr_presence", devId), { at: serverTimestamp() }).catch(() => {}); };
+  beat(); setInterval(beat, 60000); document.addEventListener("visibilitychange", beat);
+  async function liveCount() {
+    if ($("panel").classList.contains("hide")) return;
+    try {
+      const now = Date.now(), d0 = new Date(); d0.setHours(0, 0, 0, 0);
+      const a = await getCountFromServer(query(collection(db, "hr_presence"), where("at", ">", Timestamp.fromMillis(now - 150000))));
+      const b = await getCountFromServer(query(collection(db, "hr_presence"), where("at", ">", Timestamp.fromMillis(d0.getTime()))));
+      $("liveNow").textContent = a.data().count; $("liveToday").textContent = b.data().count;
+    } catch (e) { $("liveNow").textContent = "—"; $("liveToday").textContent = "—"; }
+  }
+  setInterval(liveCount, 30000); window.__liveCount = liveCount;
+  // للزوار: عدد المتصفحين الآن (يظهر إذا 3 أو أكثر)
+  async function publicLive() {
+    if (document.visibilityState !== "visible") return;
+    try { const c = (await getCountFromServer(query(collection(db, "hr_presence"), where("at", ">", Timestamp.fromMillis(Date.now() - 150000))))).data().count;
+      $("liveBadgeN").textContent = c; show("liveBadge", c >= 3);
+    } catch (e) {}
+  }
+  setTimeout(publicLive, 2500); setInterval(publicLive, 60000);
   route();
 }
 </script>
